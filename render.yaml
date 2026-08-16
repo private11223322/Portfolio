@@ -1,0 +1,13 @@
+# Render blueprint — deploys this repository as a Docker web service.
+# The image is built from the Dockerfile; this is not a static-site deploy.
+services:
+  - type: web
+    name: muhammad-mujtaba-portfolio
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /healthz

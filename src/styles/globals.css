@@ -1,0 +1,427 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   TYPEFACES — self-hosted, latin subset only (no network requests)
+   Geist            → interface + editorial display
+   Geist Mono       → engineering labels / metadata
+   Newsreader Italic → rare editorial emphasis
+------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../assets/fonts/geist-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 700;
+  src: url("../assets/fonts/newsreader-latin-wght-italic.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212, U+FEFF, U+FFFD;
+}
+
+/* ------------------------------------------------------------------
+   DESIGN TOKENS
+   Base      : obsidian (nearly black, faint cool cast)
+   Text      : warm bone — never pure white
+   Signal    : muted teal-cyan, the instrument colour
+   Ember     : the one unexpected accent. Used ~5 times in the site.
+------------------------------------------------------------------- */
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-editorial: "Newsreader", ui-serif, Georgia, serif;
+
+  /* surfaces */
+  --color-obsidian: #08090b;
+  --color-pitch: #060709;
+  --color-surface: #0c0e11;
+  --color-graphite: #14171b;
+  --color-charcoal: #1d2127;
+  --color-slate: #2a2f37;
+
+  /* ink */
+  --color-bone: #ece8e1;
+  --color-bone-dim: #b9b6b0;
+  --color-ash: #8b9099;
+  --color-ash-dim: #8a909b;
+  --color-faint: #757c88;
+
+  /* signal */
+  --color-signal: #5cc8c2;
+  --color-signal-dim: #3f8f8c;
+  /* non-text use only (rules, strokes) — not held to text contrast */
+  --color-signal-line: #2f6b69;
+  --color-steel: #8ea3c4;
+
+  /* the unexpected accent */
+  --color-ember: #e0603a;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+/* ------------------------------------------------------------------
+   BASE
+------------------------------------------------------------------- */
+
+@layer base {
+  * {
+    border-color: color-mix(in oklab, var(--color-slate) 60%, transparent);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    background-color: var(--color-obsidian);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-obsidian);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-signal) 26%, transparent);
+    color: var(--color-bone);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-signal);
+    outline-offset: 4px;
+    border-radius: 1px;
+  }
+
+  /* the custom cursor replaces the native one only where it is drawn */
+  @media (hover: hover) and (pointer: fine) {
+    body[data-cursor="on"],
+    body[data-cursor="on"] a,
+    body[data-cursor="on"] button,
+    body[data-cursor="on"] [role="button"] {
+      cursor: none;
+    }
+  }
+
+  /* thin, quiet scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-pitch);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-charcoal);
+    border: 3px solid var(--color-pitch);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-slate);
+  }
+}
+
+/* ------------------------------------------------------------------
+   TYPOGRAPHIC UTILITIES
+   The site must be beautiful with every animation switched off, so the
+   type scale carries the design on its own.
+------------------------------------------------------------------- */
+
+/* giant editorial headline — the identity scale */
+@utility display-hero {
+  font-size: clamp(3.1rem, 15.5vw, 15.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  font-weight: 430;
+}
+
+/* section-level editorial statement */
+@utility display-lg {
+  font-size: clamp(2.4rem, 7.4vw, 6.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.042em;
+  font-weight: 400;
+}
+
+@utility display-md {
+  font-size: clamp(1.85rem, 4.6vw, 3.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+}
+
+@utility display-sm {
+  font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+  font-weight: 400;
+}
+
+/* tiny technical metadata — the laboratory voice */
+@utility label-xs {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility label-sm {
+  font-family: var(--font-mono);
+  font-size: 0.688rem;
+  line-height: 1.1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+@utility body-lead {
+  font-size: clamp(1.05rem, 1.55vw, 1.3rem);
+  line-height: 1.62;
+  letter-spacing: -0.012em;
+  color: var(--color-bone-dim);
+  font-weight: 350;
+}
+
+@utility body-base {
+  font-size: 0.97rem;
+  line-height: 1.7;
+  letter-spacing: -0.006em;
+  color: var(--color-ash);
+  font-weight: 350;
+}
+
+@utility editorial-italic {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: -0.015em;
+}
+
+/* ------------------------------------------------------------------
+   STRUCTURAL UTILITIES
+------------------------------------------------------------------- */
+
+/* the page gutter — one measurement used everywhere */
+@utility shell {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 96rem;
+  padding-inline: clamp(1.25rem, 5.2vw, 6rem);
+}
+
+@utility hairline {
+  background-color: color-mix(in oklab, var(--color-slate) 70%, transparent);
+}
+
+/* faint vertical rule used as an annotation anchor */
+@utility rule-v {
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--color-slate) 90%, transparent) 18%,
+    color-mix(in oklab, var(--color-slate) 90%, transparent) 82%,
+    transparent
+  );
+}
+
+@utility text-balance-tight {
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------
+   ATMOSPHERE
+------------------------------------------------------------------- */
+
+/* film grain — one fixed layer, pure CSS, no image request */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+/* the measured field — a barely-there engineering grid */
+.field-grid {
+  background-image: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-slate) 34%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-slate) 34%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 88px 88px;
+}
+
+/* animated dash used on connective lines */
+.stream-dash {
+  stroke-dasharray: 3 7;
+  animation: stream 2.4s linear infinite;
+}
+
+@keyframes stream {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.pulse-dot {
+  animation: pulse-soft 3.4s var(--ease-out-expo) infinite;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+/* caret for the initialising sequence */
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.35em;
+  translate: 0 0.12em;
+  background: var(--color-signal);
+  animation: caret-blink 1.05s steps(2, start) infinite;
+}
+
+@keyframes caret-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* link with an underline that draws from the left */
+.link-draw {
+  position: relative;
+  display: inline-block;
+}
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.28em;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.62s var(--ease-out-expo);
+}
+.link-draw:hover::after,
+.link-draw:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ------------------------------------------------------------------
+   REDUCED MOTION — honour it completely
+------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .stream-dash,
+  .pulse-dot,
+  .caret::after {
+    animation: none !important;
+  }
+
+  .caret::after {
+    opacity: 0.7;
+  }
+}
+
+/* Decorative tile numeral. Rendered through CSS content: it is a visual
+   watermark that repeats the tile's visible index, so it must not enter the
+   DOM as text or the accessibility tree. */
+.tile-numeral::before {
+  content: attr(data-numeral);
+  display: block;
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  line-height: 0.8;
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  color: var(--color-graphite);
+  transition: color 0.7s var(--ease-out-expo);
+  user-select: none;
+}
+
+.group:hover .tile-numeral::before {
+  color: var(--color-charcoal);
+}

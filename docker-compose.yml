@@ -1,0 +1,20 @@
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: muhammad-mujtaba-portfolio:latest
+    container_name: muhammad-mujtaba-portfolio
+    ports:
+      # http://localhost:8080 → nginx on port 80 inside the container
+      - "8080:80"
+    environment:
+      PORT: 80
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
